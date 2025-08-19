@@ -5,7 +5,7 @@ import (
 	"log"
 	"math/big"
 
-	"github.com/web3jw/chain-github.com/web3jw/chain-indexer/internal/blockchain"
+	"github.com/web3jw/chain-indexer/internal/blockchain"
 	"github.com/web3jw/chain-indexer/internal/repository"
 
 	"github.com/ethereum/go-ethereum/core/types"

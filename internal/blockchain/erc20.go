@@ -4,10 +4,11 @@ import (
 	"context"
 	"math/big"
 	"strings"
+	"fmt"
 
 	"github.com/ethereum/go-ethereum/accounts/abi"
-	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 )
 
 var erc20ABI abi.ABI
@@ -17,7 +18,13 @@ func init() {
 	j := `[{"constant":true,"inputs":[{"name":"_owner","type":"address"}],"name":"balanceOf","outputs":[{"name":"","type":"uint256"}],"type":"function"},
 	       {"constant":true,"inputs":[],"name":"symbol","outputs":[{"name":"","type":"string"}],"type":"function"},
 	       {"constant":true,"inputs":[],"name":"decimals","outputs":[{"name":"","type":"uint8"}],"type":"function"}]`
-	erc20ABI, _ = abi.JSON(strings.NewReader(j))
+	//erc20ABI, _ = abi.JSON(strings.NewReader(j))
+
+	var err error
+	erc20ABI, err = abi.JSON(strings.NewReader(j))
+	if err != nil {
+		panic(fmt.Sprintf("ABI 解析失败，致命错误: %v", err)) // 初始化失败必须终止
+	}
 }
 
 type ERC20Balance struct {
@@ -33,11 +40,12 @@ func (c *Client) ERC20Balance(token, owner string) (*ERC20Balance, error) {
 	ctx := context.Background()
 
 	// balance
-	bal := new(big.Int)
-	out1 := []interface{}{bal}
+	var bal = new(big.Int) // 初始化一个 *big.Int
+	out1 := []any{&bal} 
 	if err := contract.Call(&bind.CallOpts{Context: ctx}, &out1, "balanceOf", usr); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("调用 balanceOf 失败1: %w", err)
 	}
+
 	// symbol
 	var sym string
 	out2 := []interface{}{&sym}

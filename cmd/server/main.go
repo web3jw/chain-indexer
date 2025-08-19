@@ -8,7 +8,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/web3jw/chain-github.com/web3jw/chain-indexer/internal/blockchain"
+	"github.com/web3jw/chain-indexer/config"
+	"github.com/web3jw/chain-indexer/internal/blockchain"
 	"github.com/web3jw/chain-indexer/internal/handler"
 	"github.com/web3jw/chain-indexer/internal/repository"
 	"github.com/web3jw/chain-indexer/internal/service"
@@ -16,18 +17,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func mustEnv(key string) string {
-	v := os.Getenv(key)
-	if v == "" {
-		log.Fatalf("%s is required", key)
-	}
-	return v
-}
-
 func main() {
-	rpc := mustEnv("RPC_URL")
-	dbURL := mustEnv("DB_URL")
-	thresholdEth := os.Getenv("LARGE_TRANSFER_ETH")
+	con := config.LoadConfig()
+	rpc := con.RPCURL
+	dbURL := con.DBURL
+	thresholdEth := con.LARGE_TRANSFER_ETH
 	if thresholdEth == "" {
 		thresholdEth = "10"
 	}
